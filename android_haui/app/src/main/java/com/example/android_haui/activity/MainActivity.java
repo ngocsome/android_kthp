@@ -5,6 +5,8 @@ import com.example.android_haui.fragment.RoomListFragment;
 import com.example.android_haui.fragment.SearchFragment;
 import com.example.android_haui.fragment.StatisticsFragment;
 import com.example.android_haui.fragment.StatusFragment;
+import com.example.android_haui.fragment.ScheduleFragment;
+import com.example.android_haui.utils.SessionManager;
 
 import android.os.Bundle;
 
@@ -14,6 +16,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
@@ -23,6 +26,12 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (SessionManager.userId(this) < 0) {
+            startActivity(new android.content.Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
 
         // Hiển thị giao diện chính
         setContentView(R.layout.activity_main);
@@ -35,6 +44,8 @@ public class MainActivity extends AppCompatActivity {
         });
 
         bottomNav = findViewById(R.id.bottomNav);
+        bottomNav.getMenu().findItem(R.id.nav_status).setVisible(SessionManager.isAdmin(this));
+        refreshScheduleBadge();
 
         // Chuyển màn hình khi chọn mục trên thanh điều hướng
         bottomNav.setOnItemSelectedListener(item -> {
@@ -48,6 +59,8 @@ public class MainActivity extends AppCompatActivity {
                 showFragment(new StatusFragment());
             } else if (id == R.id.nav_statistics) {
                 showFragment(new StatisticsFragment());
+            } else if (id == R.id.nav_schedule) {
+                showFragment(new ScheduleFragment());
             }
             return true;
         });
@@ -67,5 +80,25 @@ public class MainActivity extends AppCompatActivity {
                 .beginTransaction()
                 .replace(R.id.fragmentContainer, fragment)
                 .commit();
+    }
+
+    public void refreshScheduleBadge() {
+        if (bottomNav == null) return;
+        BadgeDrawable badge = bottomNav.getOrCreateBadge(R.id.nav_schedule);
+        badge.setBackgroundColor(0xFFE53935);
+        badge.setBadgeGravity(BadgeDrawable.TOP_END);
+        badge.clearNumber();
+
+        com.example.android_haui.database.DatabaseHelper db =
+                new com.example.android_haui.database.DatabaseHelper(this);
+        int pendingCount = db.getPendingScheduleCount();
+        db.close();
+        badge.setVisible(SessionManager.isAdmin(this) && pendingCount > 0);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshScheduleBadge();
     }
 }

@@ -30,6 +30,7 @@ import com.example.android_haui.model.Room;
 import com.example.android_haui.model.StatusHistory;
 import com.example.android_haui.utils.Constants;
 import com.example.android_haui.utils.StatusUtils;
+import com.example.android_haui.utils.SessionManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.SimpleDateFormat;
@@ -43,6 +44,7 @@ public class RoomDetailActivity extends AppCompatActivity {
 
     private DatabaseHelper dbHelper;
     private Room room;
+    private boolean canManage;
 
     private TextView txtDetailCode;
     private TextView txtDetailStatus;
@@ -88,6 +90,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         });
 
         dbHelper = new DatabaseHelper(this);
+        canManage = SessionManager.isAdmin(this);
 
         initViews();
 
@@ -119,6 +122,12 @@ public class RoomDetailActivity extends AppCompatActivity {
         txtDetailFloor = findViewById(R.id.txtDetailFloor);
         txtDetailStatusText = findViewById(R.id.txtDetailStatusText);
         rgStatus = findViewById(R.id.rgStatus);
+
+        if (!canManage) {
+            rgStatus.setVisibility(View.GONE);
+            findViewById(R.id.btnSaveStatus).setVisibility(View.GONE);
+            findViewById(R.id.btnAddEquipment).setVisibility(View.GONE);
+        }
 
         layoutEquipments = findViewById(R.id.layoutEquipments);
         txtEquipmentSummary = findViewById(R.id.txtEquipmentSummary);
@@ -232,11 +241,13 @@ public class RoomDetailActivity extends AppCompatActivity {
             txtQuantity.setText("Số lượng: " + equipment.getQuantity());
             StatusUtils.applyConditionBadge(txtCondition, equipment.getCondition());
 
-            row.setOnClickListener(v -> showEquipmentDialog(equipment));
-            row.setOnLongClickListener(v -> {
-                confirmDeleteEquipment(equipment);
-                return true;
-            });
+            if (canManage) {
+                row.setOnClickListener(v -> showEquipmentDialog(equipment));
+                row.setOnLongClickListener(v -> {
+                    confirmDeleteEquipment(equipment);
+                    return true;
+                });
+            }
 
             layoutEquipments.addView(row);
         }

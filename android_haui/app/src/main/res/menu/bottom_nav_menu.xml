@@ -16,4 +16,8 @@
         android:id="@+id/nav_statistics"
         android:icon="@drawable/ic_statistics"
         android:title="Thống kê"/>
+    <item
+        android:id="@+id/nav_schedule"
+        android:icon="@drawable/ic_schedule"
+        android:title="Lịch phòng"/>
 </menu>

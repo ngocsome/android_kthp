@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="8dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Phòng học"
+        android:textColor="#526078"
+        android:textSize="12sp" />
+
+    <Spinner
+        android:id="@+id/spinnerScheduleRoom"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp" />
+
+    <EditText
+        android:id="@+id/edtScheduleTitle"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_search"
+        android:hint="Mục đích (ví dụ: Họp bộ môn)"
+        android:inputType="textCapSentences"
+        android:paddingHorizontal="12dp"
+        android:singleLine="true"
+        android:textColor="#19243A"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/edtScheduleOrganizer"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_search"
+        android:hint="Người phụ trách"
+        android:inputType="textCapWords"
+        android:paddingHorizontal="12dp"
+        android:singleLine="true"
+        android:textColor="#19243A"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/btnScheduleStart"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="8dp"
+        android:text="Bắt đầu"
+        android:textColor="#2447B2"
+        android:textSize="13sp"
+        android:backgroundTint="#EAF0FF" />
+
+    <Button
+        android:id="@+id/btnScheduleEnd"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="6dp"
+        android:text="Kết thúc"
+        android:textColor="#2447B2"
+        android:textSize="13sp"
+        android:backgroundTint="#EAF0FF" />
+
+    <EditText
+        android:id="@+id/edtScheduleNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_search"
+        android:gravity="top|start"
+        android:hint="Ghi chú (không bắt buộc)"
+        android:inputType="textCapSentences|textMultiLine"
+        android:padding="12dp"
+        android:textColor="#19243A"
+        android:textSize="14sp" />
+</LinearLayout>
