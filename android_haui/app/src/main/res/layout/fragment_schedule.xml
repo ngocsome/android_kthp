@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F7F8FC"
+    android:paddingTop="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+        <TextView
+            android:id="@+id/txtScheduleHeading"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Lịch sử dụng phòng"
+            android:textSize="25sp"
+            android:textStyle="bold"
+            android:textColor="#19243A" />
+        <TextView
+            android:id="@+id/btnScheduleLogout"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="Thoát"
+            android:textColor="#526078"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/txtScheduleSubtitle"
+        android:text="Theo dõi và quản lý lịch phòng học khu A"
+        android:textSize="13sp"
+        android:textColor="#8992A5"
+        android:paddingHorizontal="20dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="18dp" />
+
+    <Button
+        android:id="@+id/btnAddSchedule"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginHorizontal="16dp"
+        android:text="+  Tạo lịch sử dụng phòng"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        app:backgroundTint="#2447B2"
+        app:cornerRadius="12dp" />
+
+    <TextView
+        android:id="@+id/txtScheduleEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:padding="24dp"
+        android:text="Chưa có lịch sử dụng phòng\nTạo lịch để bắt đầu quản lý."
+        android:textColor="#8992A5"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:id="@+id/scrollScheduleList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/layoutScheduleList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="16dp" />
+    </ScrollView>
+
+</LinearLayout>
