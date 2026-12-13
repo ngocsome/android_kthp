@@ -6,6 +6,7 @@ import com.example.android_haui.fragment.SearchFragment;
 import com.example.android_haui.fragment.StatisticsFragment;
 import com.example.android_haui.fragment.StatusFragment;
 import com.example.android_haui.fragment.ScheduleFragment;
+import com.example.android_haui.receiver.ScheduleReceiver;
 import com.example.android_haui.utils.SessionManager;
 
 import android.os.Bundle;
@@ -28,7 +29,9 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         if (SessionManager.userId(this) < 0) {
-            startActivity(new android.content.Intent(this, LoginActivity.class));
+            startActivity(new android.content.Intent(
+                    this, LoginActivity.class
+            ));
             finish();
             return;
         }
@@ -36,17 +39,30 @@ public class MainActivity extends AppCompatActivity {
         // Hiển thị giao diện chính
         setContentView(R.layout.activity_main);
 
-        // Chừa khoảng trống cho thanh trạng thái / thanh điều hướng hệ thống
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return WindowInsetsCompat.CONSUMED;
-        });
+        // Đồng bộ trạng thái phòng, xin quyền thông báo
+        // và thiết lập AlarmManager
+        ScheduleReceiver.enable(this);
+
+        // Xử lý khoảng cách thanh trạng thái
+        ViewCompat.setOnApplyWindowInsetsListener(
+                findViewById(R.id.main), (v, insets) -> {
+                    Insets bars = insets.getInsets(
+                            WindowInsetsCompat.Type.systemBars()
+                    );
+                    v.setPadding(
+                            bars.left, bars.top,
+                            bars.right, bars.bottom
+                    );
+                    return WindowInsetsCompat.CONSUMED;
+                });
 
         bottomNav = findViewById(R.id.bottomNav);
-        bottomNav.getMenu().findItem(R.id.nav_status).setVisible(SessionManager.isAdmin(this));
-        refreshScheduleBadge();
 
+        bottomNav.getMenu()
+                .findItem(R.id.nav_status)
+                .setVisible(SessionManager.isAdmin(this));
+
+        refreshScheduleBadge();
         // Chuyển màn hình khi chọn mục trên thanh điều hướng
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();

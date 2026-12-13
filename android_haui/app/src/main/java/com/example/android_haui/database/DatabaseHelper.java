@@ -10,6 +10,7 @@ import com.example.android_haui.model.Equipment;
 import com.example.android_haui.model.Room;
 import com.example.android_haui.model.StatusHistory;
 import com.example.android_haui.model.Schedule;
+import com.example.android_haui.receiver.ScheduleReceiver;
 import com.example.android_haui.utils.Constants;
 
 import java.util.ArrayList;
@@ -23,7 +24,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "RoomManagement.db";
     // Version 2: thêm bảng Equipment (thiết bị trong phòng)
     // Version 5: tài khoản, trạng thái yêu cầu và lịch sử xử lý lịch phòng
-    private static final int DATABASE_VERSION = 5;
+    private static final int DATABASE_VERSION = 6;
+    private final Context app;
 
     private static final String TABLE_ROOM = "Room";
     private static final String TABLE_EQUIPMENT = "Equipment";
@@ -34,6 +36,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        app = context.getApplicationContext();
     }
 
     // 1. Tạo database và bảng
@@ -44,7 +47,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "room_code TEXT NOT NULL UNIQUE, " +
                 "floor INTEGER NOT NULL, " +
-                "status TEXT NOT NULL)";
+                "status TEXT NOT NULL, auto_active INTEGER NOT NULL DEFAULT 0)";
 
         db.execSQL(sql);
 
@@ -100,7 +103,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "schedule_id INTEGER NOT NULL, " +
                 "actor_id INTEGER NOT NULL, " +
-                "action TEXT NOT NULL, " +
                 "details TEXT, " +
                 "changed_at INTEGER NOT NULL)");
     }
@@ -244,16 +246,33 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             return 0;
         }
 
-        Room room = getRoomByCode(roomCode);
-
-        if (room == null) {
-            return 0;
-        }
-
         SQLiteDatabase db = getWritableDatabase();
+        Room before;
+        int count;
+        db.beginTransaction();
+        try {
+            before = getRoomByCode(roomCode);
+            if (before == null) return 0;
+            if (status.equals(before.getStatus())) return 1;
+            count = writeStatus(db, before, status, false);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        if (count > 0) {
+            ScheduleReceiver.notifyChange(app, before, status);
+            ScheduleReceiver.refresh(app);
+        }
+        return count;
+    }
 
+    // Gọi trong transaction của người sửa hoặc bộ đồng bộ lịch.
+    public int writeStatus(SQLiteDatabase db, Room before, String status, boolean automatic) {
+        String roomCode = before.getRoomCode();
+        Room room = before;
         ContentValues values = new ContentValues();
 
+        values.put("auto_active", automatic ? 1 : 0);
         values.put("status", status);
 
         int result = db.update(
@@ -272,7 +291,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             history.put("new_status", status);
             history.put("changed_at", System.currentTimeMillis());
 
-            db.insert(TABLE_HISTORY, null, history);
+            db.insertOrThrow(TABLE_HISTORY, null, history);
         }
 
         return result;
@@ -522,6 +541,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         long id = db.insert(TABLE_SCHEDULE, null, values);
         if (id > 0) addScheduleHistory(db, (int) id, actorId, "CREATED", status);
+        if (id > 0) ScheduleReceiver.refresh(app);
         return id;
     }
 
@@ -542,7 +562,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public int deleteSchedule(int id) {
-        return getWritableDatabase().delete(TABLE_SCHEDULE, "id = ?", new String[]{String.valueOf(id)});
+        int deleted = getWritableDatabase().delete(TABLE_SCHEDULE, "id = ?", new String[]{String.valueOf(id)});
+        if (deleted > 0) ScheduleReceiver.refresh(app);
+        return deleted;
     }
 
     public int updateSchedule(int id, Schedule schedule, int actorId) {
@@ -560,6 +582,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("note", schedule.getNote());
         int updated = db.update(TABLE_SCHEDULE, values, "id = ?", new String[]{String.valueOf(id)});
         if (updated > 0) addScheduleHistory(db, id, actorId, "EDITED", "Đã cập nhật thông tin lịch");
+        if (updated > 0) ScheduleReceiver.refresh(app);
         return updated;
     }
 
@@ -582,6 +605,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("status", status);
         int updated = db.update(TABLE_SCHEDULE, values, "id = ?", new String[]{String.valueOf(id)});
         if (updated > 0) addScheduleHistory(db, id, actorId, status, null);
+        if (updated > 0) ScheduleReceiver.refresh(app);
         return updated;
     }
 
@@ -593,13 +617,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "id = ? AND requester_id = ? AND status IN ('PENDING','APPROVED')",
                 new String[]{String.valueOf(id), String.valueOf(userId)});
         if (updated > 0) addScheduleHistory(db, id, userId, "CANCELLED_BY_USER", null);
+        if (updated > 0) ScheduleReceiver.refresh(app);
         return updated;
     }
 
     public ArrayList<String> getScheduleHistory(int scheduleId) {
         ArrayList<String> events = new ArrayList<>();
         Cursor cursor = getReadableDatabase().rawQuery(
-                "SELECT h.action, h.details, h.changed_at, u.display_name FROM " + TABLE_SCHEDULE_HISTORY +
+                "SELECT h.details, h.changed_at, u.display_name FROM " + TABLE_SCHEDULE_HISTORY +
                         " h LEFT JOIN " + TABLE_USER + " u ON u.id = h.actor_id " +
                         "WHERE h.schedule_id = ? ORDER BY h.changed_at DESC, h.id DESC",
                 new String[]{String.valueOf(scheduleId)});
@@ -769,6 +794,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             int oldVersion,
             int newVersion
     ) {
+        if (oldVersion < 6 && !hasColumn(db, TABLE_ROOM, "auto_active")) {
+            db.execSQL("ALTER TABLE Room ADD COLUMN auto_active INTEGER NOT NULL DEFAULT 0");
+        }
         // Nâng cấp từng bước, giữ nguyên dữ liệu cũ
         if (oldVersion < 2) {
             createEquipmentTable(db);

@@ -1,335 +1,173 @@
-
 package com.example.android_haui.fragment;
 
-import com.example.android_haui.R;
-import com.example.android_haui.activity.RoomDetailActivity;
-
+import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.LayoutInflater;
+import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.example.android_haui.R;
+import com.example.android_haui.activity.RoomDetailActivity;
 import com.example.android_haui.adapter.RoomAdapter;
 import com.example.android_haui.database.DatabaseHelper;
 import com.example.android_haui.model.Room;
+import com.example.android_haui.receiver.ScheduleReceiver;
 import com.example.android_haui.utils.Constants;
 
 import java.util.ArrayList;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class RoomListFragment extends Fragment {
-
-    private DatabaseHelper dbHelper;
-
-    private EditText edtSearchRoom;
-
-    private ListView lvRoomList;
-
-    private TextView txtRoomCount;
-    private TextView txtEmpty;
-
-    private TextView btnFilterAll;
-    private TextView btnFilterEmpty;
-    private TextView btnFilterInUse;
-    private TextView btnFilterMaintenance;
-
+    private static final String[] FILTERS = {
+            "ALL", Constants.EMPTY, Constants.IN_USE, Constants.MAINTENANCE
+    };
+    private static final int[] COLORS = {
+            0xFF526078, 0xFF29965C, 0xFF3264BB, 0xFFB77B18
+    };
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private ExecutorService reader;
+    private int generation;
+    private int selected;
+    private EditText search;
+    private ListView list;
+    private TextView count, empty;
+    private TextView[] buttons;
     private RoomAdapter adapter;
+    private final ArrayList<Room> all = new ArrayList<>();
+    private final ArrayList<Room> filtered = new ArrayList<>();
 
-    private ArrayList<Room> allRooms;
-    private ArrayList<Room> filteredRooms;
-
-    // Trạng thái đang được chọn
-    private String currentFilter = "ALL";
-
-    @Nullable
-    @Override
-    public View onCreateView(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
-
-        return inflater.inflate(
-                R.layout.fragment_room_list,
-                container,
-                false
-        );
+    public RoomListFragment() {
+        super(R.layout.fragment_room_list);
     }
 
     @Override
-    public void onViewCreated(
-            @NonNull View view,
-            @Nullable Bundle savedInstanceState) {
-
-        super.onViewCreated(view, savedInstanceState);
-
-        // Khởi tạo database
-        dbHelper = new DatabaseHelper(requireContext());
-
-        // Ánh xạ giao diện
-        initViews(view);
-
-        // Khởi tạo danh sách
-        allRooms = new ArrayList<>();
-        filteredRooms = new ArrayList<>();
-
-        // Khởi tạo Adapter
-        adapter = new RoomAdapter(
-                requireContext(),
-                filteredRooms
-        );
-
-        lvRoomList.setAdapter(adapter);
-
-        // Lấy dữ liệu từ SQLite
-        loadRooms();
-
-        // Xử lý tìm kiếm
-        setupSearch();
-
-        // Xử lý bộ lọc
-        setupFilters();
-
-        // Sự kiện chọn phòng
-        lvRoomList.setOnItemClickListener(
-                (parent, itemView, position, id) -> {
-
-                    Room room = filteredRooms.get(position);
-
-                    // Mở màn hình chi tiết phòng
-                    RoomDetailActivity.open(
-                            requireContext(),
-                            room.getRoomCode()
-                    );
-                }
-        );
-    }
-
-    // 1. Ánh xạ các thành phần giao diện
-    private void initViews(View view) {
-
-        edtSearchRoom = view.findViewById(
-                R.id.edtSearchRoom);
-
-        lvRoomList = view.findViewById(
-                R.id.lvRoomList);
-
-        txtRoomCount = view.findViewById(
-                R.id.txtRoomCount);
-
-        txtEmpty = view.findViewById(
-                R.id.txtEmpty);
-
-        btnFilterAll = view.findViewById(
-                R.id.btnFilterAll);
-
-        btnFilterEmpty = view.findViewById(
-                R.id.btnFilterEmpty);
-
-        btnFilterInUse = view.findViewById(
-                R.id.btnFilterInUse);
-
-        btnFilterMaintenance = view.findViewById(
-                R.id.btnFilterMaintenance);
-    }
-
-    // 2. Lấy toàn bộ phòng từ SQLite
-    private void loadRooms() {
-
-        allRooms.clear();
-
-        allRooms.addAll(dbHelper.getAllRooms());
-
-        filterRooms();
-    }
-
-    // 3. Tìm kiếm phòng theo mã
-    private void setupSearch() {
-
-        edtSearchRoom.addTextChangedListener(
-                new TextWatcher() {
-
-                    @Override
-                    public void beforeTextChanged(
-                            CharSequence s,
-                            int start,
-                            int count,
-                            int after) {
-                    }
-
-                    @Override
-                    public void onTextChanged(
-                            CharSequence s,
-                            int start,
-                            int before,
-                            int count) {
-
-                        filterRooms();
-                    }
-
-                    @Override
-                    public void afterTextChanged(Editable s) {
-                    }
-                });
-    }
-
-    // 4. Thiết lập bộ lọc trạng thái
-    private void setupFilters() {
-
-        btnFilterAll.setOnClickListener(v -> {
-            currentFilter = "ALL";
-            updateFilterUI();
-            filterRooms();
-        });
-
-        btnFilterEmpty.setOnClickListener(v -> {
-            currentFilter = Constants.EMPTY;
-            updateFilterUI();
-            filterRooms();
-        });
-
-        btnFilterInUse.setOnClickListener(v -> {
-            currentFilter = Constants.IN_USE;
-            updateFilterUI();
-            filterRooms();
-        });
-
-        btnFilterMaintenance.setOnClickListener(v -> {
-            currentFilter = Constants.MAINTENANCE;
-            updateFilterUI();
-            filterRooms();
-        });
-    }
-
-    // 5. Cập nhật giao diện bộ lọc
-    private void updateFilterUI() {
-
-        TextView[] buttons = {
-                btnFilterAll,
-                btnFilterEmpty,
-                btnFilterInUse,
-                btnFilterMaintenance
+    public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        super.onViewCreated(view, state);
+        reader = Executors.newSingleThreadExecutor();
+        search = view.findViewById(R.id.edtSearchRoom);
+        list = view.findViewById(R.id.lvRoomList);
+        count = view.findViewById(R.id.txtRoomCount);
+        empty = view.findViewById(R.id.txtEmpty);
+        buttons = new TextView[]{
+                view.findViewById(R.id.btnFilterAll),
+                view.findViewById(R.id.btnFilterEmpty),
+                view.findViewById(R.id.btnFilterInUse),
+                view.findViewById(R.id.btnFilterMaintenance)
         };
-
-        String[] filters = {
-                "ALL",
-                Constants.EMPTY,
-                Constants.IN_USE,
-                Constants.MAINTENANCE
-        };
-
+        if (state != null) selected = state.getInt("room_filter", 0);
+        adapter = new RoomAdapter(requireContext(), filtered);
+        list.setAdapter(adapter);
+        list.setOnItemClickListener((parent, row, position, id) ->
+                RoomDetailActivity.open(requireContext(), filtered.get(position).getRoomCode()));
         for (int i = 0; i < buttons.length; i++) {
-
-            if (currentFilter.equals(filters[i])) {
-
-                buttons[i].setBackgroundResource(
-                        R.drawable.bg_filter_selected);
-
-                buttons[i].setTextColor(
-                        android.graphics.Color.WHITE);
-
-            } else {
-
-                buttons[i].setBackgroundResource(
-                        R.drawable.bg_filter_normal);
-
-                if (i == 1) {
-                    buttons[i].setTextColor(
-                            android.graphics.Color.parseColor("#29965C"));
-                } else if (i == 2) {
-                    buttons[i].setTextColor(
-                            android.graphics.Color.parseColor("#3264BB"));
-                } else if (i == 3) {
-                    buttons[i].setTextColor(
-                            android.graphics.Color.parseColor("#B77B18"));
-                } else {
-                    buttons[i].setTextColor(
-                            android.graphics.Color.parseColor("#526078"));
-                }
+            final int index = i;
+            buttons[i].setOnClickListener(v -> {
+                selected = index;
+                updateFilterUI();
+                filterRooms();
+            });
+        }
+        updateFilterUI();
+        search.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int n, int after) {
             }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int n) {
+                filterRooms();
+            }
+        });
+
+        // Giá trị khởi tạo kích hoạt lần đọc đầu tiên. Khi View bị hủy,
+        // LiveData tự gỡ observer. Khi quay lại sẽ nhận thay đổi mới nhất.
+        ScheduleReceiver.roomChanges().observe(getViewLifecycleOwner(), ignored -> loadRooms());
+    }
+
+    private void loadRooms() {
+        final Context app = requireContext().getApplicationContext();
+        final int request = ++generation;
+        reader.execute(() -> {
+            final ArrayList<Room> rooms;
+            try (DatabaseHelper db = new DatabaseHelper(app)) {
+                rooms = db.getAllRooms();
+            } catch (RuntimeException error) {
+                Log.e("RoomListFragment", "Cannot read rooms", error);
+                main.post(() -> {
+                    if (request == generation && getView() != null)
+                        Toast.makeText(app, "Không thể tải danh sách phòng", Toast.LENGTH_SHORT).show();
+                });
+                return;
+            }
+            main.post(() -> {
+                // Bỏ kết quả cũ nếu có lần đọc mới hơn hoặc View đã bị hủy.
+                if (request != generation || getView() == null) return;
+                all.clear();
+                all.addAll(rooms);
+                filterRooms();
+            });
+        });
+    }
+
+    private void updateFilterUI() {
+        for (int i = 0; i < buttons.length; i++) {
+            buttons[i].setBackgroundResource(i == selected
+                    ? R.drawable.bg_filter_selected : R.drawable.bg_filter_normal);
+            buttons[i].setTextColor(i == selected ? 0xFFFFFFFF : COLORS[i]);
         }
     }
 
-    // 6. Tìm kiếm và lọc danh sách phòng
     private void filterRooms() {
-
-        String keyword = edtSearchRoom.getText()
-                .toString()
-                .trim()
-                .toLowerCase(java.util.Locale.ROOT);
-
-        filteredRooms.clear();
-
-        for (Room room : allRooms) {
-
-            // Kiểm tra mã phòng
-            boolean matchKeyword = room.getRoomCode()
-                    .toLowerCase(java.util.Locale.ROOT)
-                    .contains(keyword);
-
-            // Kiểm tra trạng thái
-            boolean matchStatus =
-                    currentFilter.equals("ALL")
-                            || room.getStatus().equals(currentFilter);
-
-            if (matchKeyword && matchStatus) {
-                filteredRooms.add(room);
+        String keyword = search.getText().toString().trim().toLowerCase(Locale.ROOT);
+        filtered.clear();
+        for (Room room : all) {
+            if ((selected == 0 || FILTERS[selected].equals(room.getStatus()))
+                    && room.getRoomCode().toLowerCase(Locale.ROOT).contains(keyword)) {
+                filtered.add(room);
             }
         }
-
-        // Cập nhật Adapter
         adapter.notifyDataSetChanged();
-
-        // Cập nhật số lượng phòng
-        updateRoomCount();
-
-        // Hiển thị thông báo nếu không có dữ liệu
-        if (filteredRooms.isEmpty()) {
-
-            txtEmpty.setVisibility(View.VISIBLE);
-            lvRoomList.setVisibility(View.GONE);
-
-        } else {
-
-            txtEmpty.setVisibility(View.GONE);
-            lvRoomList.setVisibility(View.VISIBLE);
-        }
+        count.setText(filtered.size() + " phòng học");
+        empty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+        list.setVisibility(filtered.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
-    // 7. Cập nhật số lượng phòng
-    private void updateRoomCount() {
-
-        txtRoomCount.setText(
-                filteredRooms.size() + " phòng học"
-        );
-    }
-
-    // Làm mới dữ liệu khi quay lại màn hình
     @Override
-    public void onResume() {
-        super.onResume();
-
-        if (dbHelper != null && allRooms != null) {
-            allRooms.clear();
-            allRooms.addAll(dbHelper.getAllRooms());
-            filterRooms();
-        }
+    public void onSaveInstanceState(@NonNull Bundle state) {
+        state.putInt("room_filter", selected);
+        super.onSaveInstanceState(state);
     }
 
     @Override
     public void onDestroyView() {
+        generation++;
+        reader.shutdownNow();
+        main.removeCallbacksAndMessages(null);
+        list.setAdapter(null);
+        adapter = null;
+        buttons = null;
+        list = null;
+        search = null;
+        count = empty = null;
+        all.clear();
+        filtered.clear();
         super.onDestroyView();
-
-        if (dbHelper != null) {
-            dbHelper.close();
-            dbHelper = null;
-        }
     }
 }

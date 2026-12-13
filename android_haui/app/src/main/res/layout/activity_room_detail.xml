@@ -25,16 +25,91 @@
             app:tint="#19243A"/>
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:text="Chi tiết phòng"
             android:textColor="#19243A"
             android:textSize="20sp"
             android:textStyle="bold"/>
+
+        <Button
+            android:id="@+id/copyRoomData"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:text="Sao chép"
+            android:textAllCaps="false"
+            android:textColor="#2457B8" />
     </LinearLayout>
 
+    <HorizontalScrollView
+        android:id="@+id/sectionStrip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:background="#FFFFFF">
+
+        <com.google.android.material.chip.ChipGroup
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            app:singleLine="true"
+            app:singleSelection="true"
+            app:chipSpacingHorizontal="6dp">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipRoom"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Thông tin"
+                app:checkedIconVisible="false" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipStatus"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="🔄 Trạng thái"
+                app:checkedIconVisible="false" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCalendar"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="📅 Lịch phòng"
+                app:checkedIconVisible="false" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipEquipment"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="🖥️ Thiết bị"
+                app:checkedIconVisible="false" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipHistory"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="🕘 Lịch sử"
+                app:checkedIconVisible="false" />
+
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
     <ScrollView
+        android:id="@+id/roomScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -47,6 +122,7 @@
 
             <!-- Thẻ thông tin phòng -->
             <LinearLayout
+                android:id="@+id/sectionRoom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_room_card"
@@ -73,7 +149,8 @@
                         android:id="@+id/txtDetailStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:paddingHorizontal="12dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
                         android:paddingVertical="6dp"
                         android:text="Trống"
                         android:textSize="12sp"
@@ -195,12 +272,13 @@
 
             <!-- Sửa trạng thái -->
             <TextView
+                android:id="@+id/sectionStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
                 android:layout_marginBottom="8dp"
                 android:paddingHorizontal="4dp"
-                android:text="Cập nhật trạng thái"
+                android:text="🔄 Cập nhật trạng thái"
                 android:textColor="#263247"
                 android:textSize="15sp"
                 android:textStyle="bold"/>
@@ -211,7 +289,8 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_room_card"
                 android:orientation="vertical"
-                android:paddingHorizontal="12dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
                 android:paddingVertical="6dp">
 
                 <RadioButton
@@ -254,8 +333,98 @@
                 app:backgroundTint="#2447B2"
                 app:cornerRadius="12dp"/>
 
+            <LinearLayout
+                android:id="@+id/sectionCalendar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_room_card"
+                android:padding="14dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="📅 Lịch phòng"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#19243A"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/prevDay"
+                        android:layout_width="48dp"
+                        android:layout_weight="0"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center"
+                        android:focusable="true"
+                        android:text="‹"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="#2447B2"
+                        android:contentDescription="Ngày trước"/>
+                    <TextView
+                        android:id="@+id/calendarDay"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center"
+                        android:focusable="true"
+                        android:text="Chọn ngày"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="#2447B2"
+                        android:contentDescription="Chọn ngày"/>
+                    <TextView
+                        android:id="@+id/nextDay"
+                        android:layout_width="48dp"
+                        android:layout_weight="0"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center"
+                        android:focusable="true"
+                        android:text="›"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="#2447B2"
+                        android:contentDescription="Ngày sau"/>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#334155"
+                    android:textSize="13sp"
+                    android:id="@+id/dayLegend"/>
+
+                <com.example.android_haui.view.RoomCalendarView
+                    android:id="@+id/dayCanvas"
+                    android:layout_width="match_parent"
+                    android:layout_height="192dp"
+                    android:layout_marginTop="8dp"
+                    android:importantForAccessibility="no"/>
+
+                <TextView
+                    android:id="@+id/dayIntervals"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="4dp"
+                    android:textSize="14sp"
+                    android:textColor="#334155"/>
+            </LinearLayout>
+
             <!-- Thiết bị trong phòng -->
             <LinearLayout
+                android:id="@+id/sectionEquipment"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="26dp"
@@ -273,7 +442,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Thiết bị trong phòng"
+                        android:text="🖥️ Thiết bị trong phòng"
                         android:textColor="#263247"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
@@ -301,6 +470,14 @@
                     android:textStyle="bold"/>
             </LinearLayout>
 
+            <android.widget.SearchView
+                android:id="@+id/searchEquipment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:iconifiedByDefault="false"
+                android:queryHint="Tìm tên, số lượng, tình trạng" />
+
             <LinearLayout
                 android:id="@+id/layoutEquipments"
                 android:layout_width="match_parent"
@@ -321,15 +498,24 @@
 
             <!-- Lịch sử thay đổi trạng thái -->
             <TextView
+                android:id="@+id/sectionHistory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="26dp"
                 android:layout_marginBottom="8dp"
                 android:paddingHorizontal="4dp"
-                android:text="Lịch sử trạng thái"
+                android:text="🕘 Lịch sử trạng thái"
                 android:textColor="#263247"
                 android:textSize="15sp"
                 android:textStyle="bold"/>
+
+            <android.widget.SearchView
+                android:id="@+id/searchHistory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:iconifiedByDefault="false"
+                android:queryHint="Tìm trạng thái, ngày hoặc giờ" />
 
             <LinearLayout
                 android:id="@+id/layoutHistory"
