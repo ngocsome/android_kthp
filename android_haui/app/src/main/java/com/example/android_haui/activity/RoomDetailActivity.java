@@ -440,7 +440,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         Navigator nav = new Navigator();
         for (int i = 0; i < chips.length; i++) {
             final int index = i;
-            addIcon(chips[i], new String[]{"ℹ️", "🔄", "📅", "🖥️", "🕘"}[i]);
+//            addIcon(chips[i], new String[]{"ℹ️", "🔄", "📅", "🖥️", "🕘"}[i]);
             chips[i].setOnClickListener(v -> nav.jump(index));
         }
         scroll.getViewTreeObserver().addOnScrollChangedListener(nav::sync);

@@ -75,7 +75,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
-                android:text="🔄 Trạng thái"
+                android:text="Trạng thái"
                 app:checkedIconVisible="false" />
 
             <com.google.android.material.chip.Chip
@@ -84,7 +84,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
-                android:text="📅 Lịch phòng"
+                android:text="Lịch phòng"
                 app:checkedIconVisible="false" />
 
             <com.google.android.material.chip.Chip
@@ -93,7 +93,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
-                android:text="🖥️ Thiết bị"
+                android:text="Thiết bị"
                 app:checkedIconVisible="false" />
 
             <com.google.android.material.chip.Chip
@@ -102,7 +102,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
-                android:text="🕘 Lịch sử"
+                android:text="Lịch sử"
                 app:checkedIconVisible="false" />
 
         </com.google.android.material.chip.ChipGroup>
@@ -278,7 +278,7 @@
                 android:layout_marginTop="22dp"
                 android:layout_marginBottom="8dp"
                 android:paddingHorizontal="4dp"
-                android:text="🔄 Cập nhật trạng thái"
+                android:text="Cập nhật trạng thái"
                 android:textColor="#263247"
                 android:textSize="15sp"
                 android:textStyle="bold"/>
@@ -345,7 +345,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="📅 Lịch phòng"
+                    android:text="Lịch phòng"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     android:textColor="#19243A"/>
@@ -442,7 +442,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🖥️ Thiết bị trong phòng"
+                        android:text="Thiết bị trong phòng"
                         android:textColor="#263247"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
