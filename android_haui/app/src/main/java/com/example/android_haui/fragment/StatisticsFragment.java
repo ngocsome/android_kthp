@@ -23,6 +23,7 @@ import com.example.android_haui.database.DatabaseHelper;
 import com.example.android_haui.model.Equipment;
 import com.example.android_haui.model.Room;
 import com.example.android_haui.utils.Constants;
+import com.example.android_haui.utils.SessionManager;
 import com.example.android_haui.utils.StatusUtils;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -55,12 +56,20 @@ public class StatisticsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
+        if (!SessionManager.isAdmin(requireContext())) {
+            TextView denied = new TextView(requireContext());
+            denied.setText("Bạn không có quyền xem thống kê.");
+            denied.setGravity(android.view.Gravity.CENTER);
+            denied.setPadding(32, 32, 32, 32);
+            return denied;
+        }
         return inflater.inflate(R.layout.fragment_statistics, container, false);
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if (!SessionManager.isAdmin(requireContext())) return;
 
         dbHelper = new DatabaseHelper(requireContext());
 

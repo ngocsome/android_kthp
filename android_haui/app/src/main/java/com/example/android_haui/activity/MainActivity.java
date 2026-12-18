@@ -10,6 +10,8 @@ import com.example.android_haui.receiver.ScheduleReceiver;
 import com.example.android_haui.utils.SessionManager;
 
 import android.os.Bundle;
+import android.util.Log;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -61,6 +63,9 @@ public class MainActivity extends AppCompatActivity {
         bottomNav.getMenu()
                 .findItem(R.id.nav_status)
                 .setVisible(SessionManager.isAdmin(this));
+        bottomNav.getMenu()
+                .findItem(R.id.nav_statistics)
+                .setVisible(SessionManager.isAdmin(this));
 
         refreshScheduleBadge();
         // Chuyển màn hình khi chọn mục trên thanh điều hướng
@@ -74,6 +79,7 @@ public class MainActivity extends AppCompatActivity {
             } else if (id == R.id.nav_status) {
                 showFragment(new StatusFragment());
             } else if (id == R.id.nav_statistics) {
+                if (!SessionManager.isAdmin(this)) return false;
                 showFragment(new StatisticsFragment());
             } else if (id == R.id.nav_schedule) {
                 showFragment(new ScheduleFragment());
@@ -105,11 +111,15 @@ public class MainActivity extends AppCompatActivity {
         badge.setBadgeGravity(BadgeDrawable.TOP_END);
         badge.clearNumber();
 
-        com.example.android_haui.database.DatabaseHelper db =
-                new com.example.android_haui.database.DatabaseHelper(this);
-        int pendingCount = db.getPendingScheduleCount();
-        db.close();
-        badge.setVisible(SessionManager.isAdmin(this) && pendingCount > 0);
+        try (com.example.android_haui.database.DatabaseHelper db =
+                     new com.example.android_haui.database.DatabaseHelper(this)) {
+            int pendingCount = db.getPendingScheduleCount();
+            badge.setVisible(SessionManager.isAdmin(this) && pendingCount > 0);
+        } catch (RuntimeException error) {
+            Log.e("MainActivity", "Cannot load pending schedule count", error);
+            badge.setVisible(false);
+            Toast.makeText(this, "Không thể tải dữ liệu lịch phòng", Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
