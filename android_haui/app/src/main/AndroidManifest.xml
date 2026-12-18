@@ -34,7 +34,7 @@
             android:name=".activity.RoomDetailActivity"
             android:exported="false" />
 
-        <receiver android:name="com.example.android_haui.service.ScheduleReciver" android:exported="false">
+        <receiver android:name=".receiver.ScheduleReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>

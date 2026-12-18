@@ -3,6 +3,7 @@ package com.example.android_haui.activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -54,6 +55,17 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void submit() {
+        try {
+            submitWithDatabase();
+        } catch (RuntimeException error) {
+            Log.e("LoginActivity", "Login database operation failed", error);
+            Toast.makeText(this,
+                    "Không thể truy cập dữ liệu ứng dụng. Vui lòng kiểm tra cấu hình database.",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void submitWithDatabase() {
         String user = username.getText().toString().trim();
         String pass = password.getText().toString();
         if (TextUtils.isEmpty(user) || TextUtils.isEmpty(pass)) {
